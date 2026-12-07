@@ -50,6 +50,10 @@ Run: `pythonw ImageForge.pyw [image]`. Tests: `python -m unittest discover -s te
   tree, so typing a space in a text box never pans. Check: `examples/view_session.py`.
   The wheel factor is clamped: `event_generate` delivers an inflated delta in scripted tests.
 - **Save never overwrites the source**: `save_path` stays None until a Save As.
+- **SVG is import only** (`render_svg`, `svg_default_width`, `_ask_svg_width`): rasterised on opening; vector editing is left to
+  Inkscape (Francesco's choice, 2026-12-07). `resvg-py`, not PyMuPDF (installed, but it drew CSS classes and gradients as black
+  boxes and lost markers, dashes and centred text). `dpi=96` must be passed or sizes in pt (matplotlib) are 'invalid'. `.svg` is
+  deliberately not in `IMAGE_EXTS` (the batch list: format 'same' could not write an SVG). Tests: `SvgTests`.
 - **Slider/number boxes** are built from `Param` (`_build_params`); a number box in the middle of typing is read as
   "no change" (`_read_params` returns None), not as an error.
 

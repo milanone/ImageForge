@@ -59,6 +59,9 @@ descends from the image-cleaning tab of [SpectrumDigitizer](https://github.com/m
   suffix and a JPEG quality, never over the originals unless told to. The same from a terminal:
   `python ImageForge.pyw --batch IN OUT --apply "Levels:gamma=1.4" --apply "Auto contrast" --format png --recursive`
   (or `--recipe file.ifr`); `python ImageForge.pyw --list-tools` lists the tools and their boxes.
+- **SVG**: an `.svg` / `.svgz` file opens (also as a layer, by drag-and-drop or from the recent files) after asking for the width in
+  pixels; it is turned into pixels, so lines and text are no longer separate objects, and the SVG file itself is never written.
+  *Open* offers 300 dpi (longer side kept within 1000-4000 px) on a white background; *Open as layer* keeps the transparency.
 - **Files**: *File > Open recent*, *Export...* (format, JPEG quality, PNG compression, longest side, dpi; the project is untouched) and
   *Edit > Paste* (Ctrl+V: a picture on the clipboard becomes a layer, or opens as the picture when nothing is open). The window
   size and place, the last folders and the recent files are remembered in `%APPDATA%\ImageForge\settings.json` (written when you
@@ -193,6 +196,9 @@ that should ship with the program.
   brush strokes, apply, crop, undo/redo, zoom, pan); the clean-up tools have not been tried on real scans yet; the unit tests
   cover the tools, history, file round-trips and plug-ins. Not tried on very large photos: the live preview recomputes
   the whole image, so heavy filters can lag on tens of megapixels (turn Preview off).
+- SVG is drawn by [resvg](https://github.com/linebender/resvg) (package `resvg-py`): scripts and animations are not run, text uses
+  the installed fonts, and folder batches skip SVG files. Tried on a matplotlib figure and on hand-written files (CSS classes,
+  gradient, arrow marker, dashes), not on files from Inkscape or Illustrator.
 - JPEG is saved at quality 95 without chroma subsampling; there is no quality dialog yet.
 
 ## If something does nothing

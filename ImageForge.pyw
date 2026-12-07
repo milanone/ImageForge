@@ -47,8 +47,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN_DIR = os.path.join(HERE, "plugins")
 ERROR_LOG = os.path.join(HERE, "ImageForge_errors.log")
 HISTORY_BYTES = 1 << 30            # oldest undo steps are dropped beyond this (at least 2 states are always kept)
-IMAGE_TYPES = [("Images", "*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.gif"), ("All files", "*.*")]
-OPEN_TYPES = [("Images and projects", "*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.gif *.ifl"), ("All files", "*.*")]
+SVG_EXTS = (".svg", ".svgz")      # vector drawings: turned into pixels on opening (see render_svg)
+SVG_MAX_SIDE = 12000
+IMAGE_TYPES = [("Images", "*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.gif *.svg *.svgz"), ("All files", "*.*")]
+OPEN_TYPES = [("Images and projects", "*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.gif *.svg *.svgz *.ifl"), ("All files", "*.*")]
 SAVE_TYPES = [("PNG", "*.png"), ("JPEG", "*.jpg"), ("TIFF", "*.tif"), ("BMP", "*.bmp"), ("WebP", "*.webp")]
 PROJECT_TYPE = ("ImageForge project (layers kept)", "*.ifl")
 
@@ -3447,8 +3449,10 @@ def merge_layers(lower, upper, name=None):
     return Layer('image', name or lower.name, x0, y0, True, 100, rgba=rgba)
 
 
-def load_rgba(path):
-    """RGBA uint8 array of an image file with its transparency kept (EXIF orientation applied)."""
+def load_rgba(path, width=None):
+    """RGBA uint8 array of an image file with its transparency kept (EXIF orientation applied); `width`: SVG only."""
+    if path.lower().endswith(SVG_EXTS):
+        return render_svg(path, width)[0]
     with Image.open(path) as im:
         im.load()
         im = ImageOps.exif_transpose(im)
@@ -3689,9 +3693,45 @@ class History:
         return self.states[self.index + 1][0] if self.can_redo() else None
 
 
-def load_image(path):
+def render_svg(path, width=None):
+    """(RGBA uint8 array, natural width in pixels) of an SVG / SVGZ file, drawn `width` pixels wide (the height keeps the
+    proportions); None draws it at its natural size, i.e. at 96 pixels per inch."""
+    try:
+        import resvg_py
+    except ImportError:
+        raise ValueError("SVG files need the package resvg-py (pip install resvg-py).")
+
+    def draw(**size):
+        # dpi must be given: with the library's default (0) a size written in pt or mm (matplotlib) is 'invalid'
+        png = resvg_py.svg_to_bytes(svg_path=path, dpi=96, resources_dir=os.path.dirname(os.path.abspath(path)), **size)
+        with Image.open(io.BytesIO(bytes(png))) as im:
+            return np.array(im.convert('RGBA'))
+
+    rgba = draw()
+    natural = rgba.shape[1]
+    if width is not None and width != natural:
+        rgba = draw(width=int(width))
+    return rgba, natural
+
+
+def svg_default_width(w, h):
+    """The width offered when an SVG of natural size w x h is opened: 300 dpi, with the longer side kept within 1000-4000 px
+    (an icon would otherwise open tiny, a poster huge)."""
+    side = max(w, h)
+    new_side = min(max(side * 300.0 / 96.0, 1000.0), 4000.0)
+    return max(1, int(round(w * new_side / side)))
+
+
+def load_image(path, width=None):
     """(RGB uint8 array, dpi or None). The EXIF orientation is applied; transparency is flattened onto white and
-    16-bit / palette / grey / CMYK images become 8-bit RGB (the editor works on 8-bit RGB only)."""
+    16-bit / palette / grey / CMYK images become 8-bit RGB (the editor works on 8-bit RGB only). `width` is for SVG
+    files only; their dpi keeps the physical size written in the file."""
+    if path.lower().endswith(SVG_EXTS):
+        rgba, natural = render_svg(path, width)
+        im = Image.fromarray(rgba)
+        im = Image.alpha_composite(Image.new('RGBA', im.size, (255, 255, 255, 255)), im)
+        dpi = 96.0 * rgba.shape[1] / natural
+        return np.array(im.convert('RGB')), (dpi, dpi)
     with Image.open(path) as im:
         im.load()
         dpi = im.info.get('dpi')
@@ -5553,6 +5593,15 @@ class ImageForge:
         if path:
             self.open_path(path)
 
+    def _ask_svg_width(self, path, default):
+        """The width in pixels at which to draw an SVG, `default(w, h)` of its natural size being offered; None = cancelled."""
+        h, w = render_svg(path)[0].shape[:2]
+        return simpledialog.askinteger(
+            APP_NAME, "%s is a vector drawing (%d x %d at 96 dpi).\n\nWidth in pixels (the height keeps the proportions):"
+            % (os.path.basename(path), w, h), parent=self.root,
+            initialvalue=min(default(w, h), SVG_MAX_SIDE), minvalue=1,
+            maxvalue=max(1, min(SVG_MAX_SIDE, int(SVG_MAX_SIDE * w / h))))
+
     def open_path(self, path):
         if not self._confirm_discard():
             return False
@@ -5561,7 +5610,12 @@ class ImageForge:
             if project:
                 img, layers, dpi = load_project(path)
             else:
-                (img, dpi), layers = load_image(path), ()
+                width = None
+                if path.lower().endswith(SVG_EXTS):
+                    width = self._ask_svg_width(path, svg_default_width)
+                    if width is None:
+                        return False
+                (img, dpi), layers = load_image(path, width), ()
         except Exception as ex:
             messagebox.showerror(APP_NAME, "Cannot open %s:\n%s" % (path, ex))
             return False
@@ -6002,7 +6056,7 @@ class ImageForge:
             self._status("There is no picture on the clipboard.")
             return
         if isinstance(data, list):
-            files = [q for q in data if isinstance(q, str) and q.lower().endswith(IMAGE_EXTS + (PROJECT_EXT,))]
+            files = [q for q in data if isinstance(q, str) and q.lower().endswith(IMAGE_EXTS + SVG_EXTS + (PROJECT_EXT,))]
             if files:
                 self.open_path(files[0])
             else:
@@ -6302,12 +6356,18 @@ class ImageForge:
         path = filedialog.askopenfilename(parent=self.root, filetypes=IMAGE_TYPES, title="Open as layer")
         if not path:
             return
+        h, w = self.hist.current.shape[:2]
         try:
-            rgba = load_rgba(path)
+            width = None
+            if path.lower().endswith(SVG_EXTS):
+                # offered at its natural size, shrunk to fit inside the picture
+                width = self._ask_svg_width(path, lambda sw, sh: max(1, int(sw * min(1.0, w / sw, h / sh))))
+                if width is None:
+                    return
+            rgba = load_rgba(path, width)
         except Exception as ex:
             messagebox.showerror(APP_NAME, "Cannot open %s:\n%s" % (path, ex))
             return
-        h, w = self.hist.current.shape[:2]
         L = Layer('image', os.path.splitext(os.path.basename(path))[0], (w - rgba.shape[1]) // 2,
                   (h - rgba.shape[0]) // 2, rgba=rgba)
         self._commit_layers("Add layer", list(self.hist.layers) + [L], len(self.hist.layers))

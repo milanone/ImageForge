@@ -2723,5 +2723,41 @@ class PluginTests(unittest.TestCase):
         del il.TOOLS["Good one"]
 
 
+@unittest.skipUnless(importlib.util.find_spec("resvg_py"), "resvg-py is not installed")
+class SvgTests(unittest.TestCase):
+    # size in pt, as matplotlib writes it; the right half is left transparent
+    SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="72pt" height="36pt" viewBox="0 0 20 10">'
+           '<rect width="10" height="10" fill="#ff0000"/></svg>')
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.path = os.path.join(d.name, "a.SVG")
+        with open(self.path, "w") as f:
+            f.write(self.SVG)
+
+    def test_natural_size_is_96_dpi_and_transparency_turns_white(self):
+        img, dpi = il.load_image(self.path)
+        self.assertEqual(img.shape, (48, 96, 3))
+        self.assertEqual(dpi, (96.0, 96.0))
+        self.assertEqual(tuple(img[20, 10]), (255, 0, 0))
+        self.assertEqual(tuple(img[20, 80]), (255, 255, 255))
+
+    def test_chosen_width_keeps_proportions_and_physical_size(self):
+        img, dpi = il.load_image(self.path, 960)
+        self.assertEqual(img.shape, (480, 960, 3))
+        self.assertEqual(dpi, (960.0, 960.0))
+
+    def test_layer_keeps_transparency(self):
+        rgba = il.load_rgba(self.path)
+        self.assertEqual(rgba[20, 80, 3], 0)
+        self.assertEqual(rgba[20, 10, 3], 255)
+
+    def test_default_width(self):
+        self.assertEqual(il.svg_default_width(24, 24), 1000)
+        self.assertEqual(il.svg_default_width(640, 480), 2000)
+        self.assertEqual(il.svg_default_width(3000, 6000), 2000)
+
+
 if __name__ == '__main__':
     unittest.main()
