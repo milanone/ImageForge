@@ -18,8 +18,8 @@ operation means adding one function.
   *Open* offers 300 dpi (longer side kept within 1000-4000 px) on a white background; *Open as layer* keeps the transparency.
 - **Files**: *File > Open recent*, *Export...* (format, JPEG quality, PNG compression, longest side, dpi; the project is untouched) and
   *Edit > Paste* (Ctrl+V: a picture on the clipboard becomes a layer, or opens as the picture when nothing is open). The window
-  size and place, the last folders and the recent files are remembered in `%APPDATA%\ImageForge\settings.json` (written when you
-  close the program).
+  size and place, the last folders and the recent files are remembered in `%APPDATA%\ImageForge\settings.json` (written when
+  the program is closed).
 - **Projects**: *Save* with layers writes an `.ifl` project (a zip: `manifest.json`, `background.png`, one PNG per image
   layer; text layers keep their text, font and colour), which reopens with all layers and editable text. Saving as PNG/JPEG
   etc. writes the flattened picture and does not count as saved while layers exist (closing still asks). Ctrl+S goes back
@@ -34,7 +34,7 @@ operation means adding one function.
   *before* choosing any tool, drag a rectangle on the picture, and every tool, brush and rectangle tool acts only inside it (a coloured label
   shows its size and place; X / Y / W / H can be typed; **Whole image** removes it, Esc cancels a definition in progress). It works with any
   tool already selected, which the plain drag does not (a brush or a layer tool uses the drag for itself). It is the same rectangle as the
-  selection above: you can still move or resize it with the handles, and Move area / Crop use it.
+  selection above: it can still be moved or resized with the handles, and Move area / Crop use it.
 - **Shape selections** (same box; the **Magic wand** and **Lasso** buttons are in the toolbox): **Magic wand** (click a colour; *Tolerance* and *Contiguous* in the box; Shift adds, Ctrl removes,
   Shift+Ctrl keeps the overlap; Esc ends), **Lasso** (click the corners, or drag freehand; double-click, Enter or a click on the first
   point closes it; Shift adds, Ctrl removes), **Invert** (Ctrl+I), **Grow / Shrink** by N px and **Feather** (soft edge: tools then
@@ -47,8 +47,8 @@ operation means adding one function.
 
 ### Layers
 
-- **Layers** (tab *Layers*): pictures stacked over the Background, each with name, visibility, opacity (live while you
-  drag the slider) and position (X, Y). Make one from the selection (*Edit > Copy / Cut selection to layer*, Ctrl+J /
+- **Layers** (tab *Layers*): pictures stacked over the Background, each with name, visibility, opacity (live while
+  the slider is dragged) and position (X, Y). Make one from the selection (*Edit > Copy / Cut selection to layer*, Ctrl+J /
   Ctrl+Shift+J: a cut leaves a hole filled like *leaves*), from a file with its transparency (*Open as layer...*) or with
   *Add text*. Raise, lower, duplicate, delete, *Merge down* (onto the layer below or the Background), *Flatten all*.
   **On the picture**: click a layer to select it (a dashed blue frame shows it; in *Select / move*, *Move layer* and *Add text*), drag it to move it, and double-click a text, shape or scale bar to edit it. The **Move layer** tool drags the selected layer on the image (arrow keys nudge it). Every change is an undo step.
@@ -66,10 +66,10 @@ operation means adding one function.
 
 ### Applying tools
 
-- **Preview and Apply**: there is no Apply to remember. A tool shows its result as a live preview, and what is on screen is applied by itself when you
-  move on (another tool, Save, Export, Crop to selection); one Undo takes it back. The tools meant to be used as they come (**Local contrast**,
+- **Preview and Apply**: there is no Apply to remember. A tool shows its result as a live preview, and what is on screen is applied by itself when work
+  moves on (another tool, Save, Export, Crop to selection); one Undo takes it back. The tools meant to be used as they come (**Local contrast**,
   **Auto contrast**, **Even out illumination**, **Grayscale**, and every tool without boxes) preview at once with their defaults; the others
-  show nothing until you touch a box or slider (or tick *Preview*), so scrolling through the tool list changes nothing. Undo while only a preview
+  show nothing until a box or slider is touched (or *Preview* is ticked), so scrolling through the tool list changes nothing. Undo while only a preview
   is on screen just drops the preview. The two lines under the Undo / Redo buttons (and the *Edit* menu) say which step each one acts on.
 - **Undo / Redo** of every step (Ctrl+Z / Ctrl+Y), limited to about 1 GB of history.
 - Geometry tools change the whole image and ignore the selection; all other tools, the eraser brush included, are limited to it.
@@ -106,9 +106,9 @@ operation means adding one function.
   that leave it, so rings, dividers and corners run on through; a line that runs along a mark rather than into it may need a touch-up
   with the Clone stamp), despeckle, flatten ink to one colour, join dashed lines (smooth strokes that follow the dashes), eraser brush (drag on the image; white, black, a picked colour or transparent; one stroke = one undo step)
 - Retouch: **Clone stamp** (define the **source** first: press *Set source* and click on the picture, or type X / Y, or
-  Ctrl+click while painting; a cyan cross marks it and follows the cursor while you paint. Then paint where the copy should
+  Ctrl+click while painting; a cyan cross marks it and follows the cursor while painting. Then paint where the copy should
   go: soft edge, opacity, *Aligned* keeps the offset between strokes) and **Clean brush** (paint over a spot, scratch or stray
-  mark, it shows red; when you let go it is rebuilt from its surroundings). **Heal brush**: paint over a blemish, spot or wire
+  mark, it shows red; when the mouse button is released it is rebuilt from its surroundings). **Heal brush**: paint over a blemish, spot or wire
   (it shows green) and let go; *Classic* (instant, free) copies the texture from a similar place nearby and takes colour and
   light from the surroundings, good for small spots on skin, paper or grass; *LaMa (AI, local)* rebuilds the spot with the LaMa
   model (same set-up as Remove object (local, free): onnxruntime and `lama_fp32.onnx`), better for larger things or edges. All
@@ -120,7 +120,7 @@ operation means adding one function.
   picture** (Pick) or chosen with a dialog (...), transparent on a layer, or inpainted) and **Move area** (drag a rectangle round something, then drag inside it to move it; Shift or its
   *Copy* box copies; the old place is filled as the *leaves* box says; on an image layer it works inside that layer)
 - Adjustments: **Portrait retouch**, a one-step portrait finish: it finds the faces (OpenCV's frontal-face detector). When it misses some (a profile, a tilted or
-  partly cut face), **Find faces** writes what it found in a list, **Mark faces** (or Ctrl+click) adds the ones you click on, and the list can be
+  partly cut face), **Find faces** writes what it found in a list, **Mark faces** (or Ctrl+click) adds the ones clicked on, and the list can be
   edited by hand; yellow outlines show the faces on the picture, smooths the skin only where the colour is skin (eyes, lips, hair and glasses stay sharp), lifts
   the light on the face, shifts its warmth, and darkens the surroundings round a wide soft pool of light. Keep the amounts low.
 - **Ctrl+click as a shortcut for Pick**: with a tool that has a Pick / Set source button, Ctrl+click on the picture does what the button
@@ -130,32 +130,32 @@ operation means adding one function.
 ### Tools that use AI models or an online service
 
 - Subject: the **Select subject** button (toolbox, Select group; also Edit menu) selects the main subject of the picture with one click, using a neural network (`isnet-general-use.onnx` from the rembg project, in the AI programs folder, plus `pip install onnxruntime`; about 3 seconds on a CPU). *Invert* then selects the background. **Remove background** (Clean-up) replaces the background with white, black, a picked colour, a blurred copy of the picture (portrait look) or, on an image layer, transparency. The model picks the most salient thing, which can include what the subject holds or sits on: correct with the threshold, grow / shrink or the Lasso.
-- Clean-up: **Remove object (local, free)** is a 'magic eraser' (a neural network, LaMa, that runs on your computer and sends nothing anywhere): select the object with the Lasso, Magic wand or Rectangle and press Apply; the selection (widened
+- Clean-up: **Remove object (local, free)** is a 'magic eraser' (a neural network, LaMa, that runs on the local computer and sends nothing anywhere): select the object with the Lasso, Magic wand or Rectangle and press Apply; the selection (widened
   by about 12 % so the tint and reflection of glass or a bottle go too) is rebuilt from its surroundings by the LaMa neural network, on the CPU. It needs
   `pip install onnxruntime` and the LaMa model (`lama_fp32.onnx`, about 208 MB, e.g. the ONNX conversion at huggingface.co/Carve/LaMa-ONNX; check its
-  licence before redistributing it), which you put with the other AI programs; *Tools > AI programs folder...* tells ImageForge where and remembers it.
+  licence before redistributing it), which goes with the other AI programs; *Tools > AI programs folder...* tells ImageForge where and remembers it.
   The first run of a session spends about a minute loading the model, then about ten seconds per piece; the window stays usable and Esc stops it. The fill
   is invented, plausible rather than true, and a little smoother than the photograph.
 - Clean-up: **Remove object (API, paid)** is the other 'magic eraser': it sends a crop to an online service and redraws what was behind an object with a large generative model (Google Gemini image models through
-  [OpenRouter](https://openrouter.ai)). **It costs money**: about 0.04 USD per object, charged to your OpenRouter credit, which the panel shows (*Refresh
-  credit*). Select the object, describe it in words (or leave the box empty: the object at the centre of the crop, which is the one you selected, is removed), press Apply: a window shows what will be sent (only a crop around the object, never the whole picture; you
-  are warned if a face is in it), the estimated cost and your credit, and nothing is sent until you say yes. The answer is aligned to the original and pasted
+  [OpenRouter](https://openrouter.ai)). **It costs money**: about 0.04 USD per object, charged to the OpenRouter credit, which the panel shows (*Refresh
+  credit*). Select the object, describe it in words (or leave the box empty: the object at the centre of the crop, which is the one selected, is removed), press Apply: a window shows what will be sent (only a crop around the object, never the whole picture; a warning is shown
+  if a face is in it), the estimated cost and the credit, and nothing is sent until the answer is yes. The answer is aligned to the original and pasted
   back only over the object, so the rest of the picture is unchanged. Set the key once with
-  `[Environment]::SetEnvironmentVariable('OPENROUTER_API_KEY','your-key','User')`; it is never shown, saved or logged by ImageForge. *Help > Guide: removing
+  `[Environment]::SetEnvironmentVariable('OPENROUTER_API_KEY','<key>','User')`; it is never shown, saved or logged by ImageForge. *Help > Guide: removing
   objects* explains which of the four removal tools to use, how to use this one, tips, money, privacy and limits. What the model draws is invented
   (plausible, not true).
-- Size: **Upscale (local, free)** makes the picture 2x or 4x larger with Real-ESRGAN (a photo model and a *drawings* one, for line art and diagrams) or waifu2x (the `-ncnn-vulkan` command-line programs, which you download
-  yourself and which need a GPU with Vulkan; *Tools > AI programs folder...* tells ImageForge where they are). It runs in the background (the window stays
+- Size: **Upscale (local, free)** makes the picture 2x or 4x larger with Real-ESRGAN (a photo model and a *drawings* one, for line art and diagrams) or waifu2x (the `-ncnn-vulkan` command-line programs, which are downloaded
+  separately and need a GPU with Vulkan; *Tools > AI programs folder...* tells ImageForge where they are). It runs in the background (the window stays
   usable, Esc stops it; a progress bar and the time left are shown, read from the program's own percentages) and can take minutes: about 2.5 min per megapixel with Real-ESRGAN on an integrated Intel GPU. The detail it adds is invented, not
-  recovered. For grainy or already enlarged pictures, *Shrink first* reduces the picture before the program enlarges it (the result is still 2x or 4x of the original). It does **not** remove objects. After an Upscale or a Resize the picture keeps its size on the screen if you had zoomed in, and the **Before** button (or hold `\`) shows the picture as it was before the last step at the same scale, so the two can be compared; Undo / Redo flip between them at the same scale too.
+  recovered. For grainy or already enlarged pictures, *Shrink first* reduces the picture before the program enlarges it (the result is still 2x or 4x of the original). It does **not** remove objects. After an Upscale or a Resize the picture keeps its size on the screen if the view had been zoomed in, and the **Before** button (or hold `\`) shows the picture as it was before the last step at the same scale, so the two can be compared; Undo / Redo flip between them at the same scale too.
 
 ### Drawing and annotation
 
 - **Drawing tools** (group Draw): **Pencil** (hard, jagged pixels, round or square tip), **Paintbrush** (soft round brush with size,
   hardness and opacity; the opacity is that of the whole stroke, so it never gets darker where a stroke crosses itself), **Fill
   bucket** (tolerance, only the joined area or everywhere, widen by a few pixels to cover the pale edge of a line) and **Gradient**
-  (linear, radial, reflected or angle; foreground to background, foreground fading to transparent, or the other way; shown while you
-  drag). They paint with the **foreground colour** (the two squares above the picture: click one to choose; Ctrl+click on the picture
+  (linear, radial, reflected or angle; foreground to background, foreground fading to transparent, or the other way; shown during
+  the drag). They paint with the **foreground colour** (the two squares above the picture: click one to choose; Ctrl+click on the picture
   picks the foreground, Ctrl+Shift+click the background; **X** swaps, **D** resets to black and white). Shift+click draws a straight
   line from where the last stroke ended. They work on the Background or on the selected image layer (paint over a transparent layer
   makes it opaque), and only inside the working area or shape selection. One stroke is one Undo step.
@@ -163,8 +163,8 @@ operation means adding one function.
   the colour dialog), rotation and opacity; **click on the image and type the text right there** (Enter = new line; Ctrl+Enter, or a click elsewhere, sets it as a layer; Esc cancels). The text stays
   editable: double-click it on the picture to retype it (or select its layer and change the boxes, then *Update layer*); drag it to move it (select *Background* in the Layers tab to add a second text).
 - **Shapes and scale bars** (group Annotate): *Shapes* draws a line, arrow, double arrow, rectangle or ellipse (colour, width, dashed or
-  dotted, arrow head size, optional fill, opacity): drag on the image, press the button, and it is a **layer**, so you can restyle it,
-  move it, or drag one of its two ends later (select its layer first). *Scale bar* draws a bar of a given length in the picture's
+  dotted, arrow head size, optional fill, opacity): drag on the image, press the button, and it is a **layer**, so it can be restyled,
+  moved, or one of its two ends dragged later (select its layer first). *Scale bar* draws a bar of a given length in the picture's
   units, with its label, as a layer too. The Background must be selected to add a second shape.
 
 ### Measuring
@@ -196,11 +196,11 @@ operation means adding one function.
   part of its name or group (Ctrl+K; Enter picks the first match; it finds the mouse tools too). The *Tools* and *Image* menus hold the same
   tools. A plug-in's group gets its own button after these.
 - **View**: the bar above the picture has **Center** (middle of the window, same zoom), **Fit** (fill the window and
-  centre) and **100%**, plus a **Hand** button: while it is pressed, or while you hold **Space**, dragging with the left
+  centre) and **100%**, plus a **Hand** button: while it is pressed, or while **Space** is held, dragging with the left
   button pans the VIEW instead of selecting (right/middle drag always pans it); it never moves layers or content: drag a layer with *Select / move* or *Move layer*. Wheel = zoom at the cursor.
   The status line shows the pixel under the cursor. The tool list is tall (about 20 rows); the line between it and the parameters below can be dragged.
-- **Automatic fit**: the picture is fitted to the window when it is opened and every time the window (or the panel divider) is resized, until you zoom (wheel, Ctrl +/-, 100%) or pan by hand; the **Fit** button (shown pressed while the automatic fit is on) turns it on again.
-- **Keys**: `[` and `]` make the brush smaller or larger, `H` turns the Hand on and off, **Delete** / Backspace clears the selection (background colour, or transparent on a layer) and Shift+Delete fills it with the foreground colour, Shift+wheel scrolls sideways. None of them act while you type in a box.
+- **Automatic fit**: the picture is fitted to the window when it is opened and every time the window (or the panel divider) is resized, until the view is zoomed (wheel, Ctrl +/-, 100%) or panned by hand; the **Fit** button (shown pressed while the automatic fit is on) turns it on again.
+- **Keys**: `[` and `]` make the brush smaller or larger, `H` turns the Hand on and off, **Delete** / Backspace clears the selection (background colour, or transparent on a layer) and Shift+Delete fills it with the foreground colour, Shift+wheel scrolls sideways. None of them act while text is typed in a box.
 - **Help > Keyboard shortcuts and mouse** (F1): every key and click combination, and whether it is the usual one in other editors (Photoshop, GIMP, Krita) or ours. Ctrl+Shift+Z also redoes.
 
 ## Adding a tool
@@ -237,7 +237,7 @@ Painting tools (eraser, clone, clean) and the rectangle tools only touch the **s
 **selected layer**: press **Esc** to drop a selection left by another tool, and click **Background** in the Layers tab to work on
 the picture itself. The status line at the bottom says what is limiting a stroke and why it changed nothing. If the program
 raises an internal error (there is no console with `pythonw`), the message appears there too and the details are appended to
-`ImageForge_errors.log` next to the program: send me that file.
+`ImageForge_errors.log` next to the program: attach that file to a bug report.
 
 ## Requirements and tests
 
