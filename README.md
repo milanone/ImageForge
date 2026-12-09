@@ -144,7 +144,7 @@ operation means adding one function.
     straight edges and rotates it level; the angle is shown after Apply), **Perspective correction** (click the four corners of a
     page or slide seen at an angle), **Canvas size** (add or cut borders; layers keep their place), **Crop to aspect ratio** (1 : 1,
     3 : 2, 16 : 9 ..., from the centre or a side) and **Lens distortion** (barrel / pincushion).
-  - Clean-up (ported from SpectrumDigitizer): erase / keep colours (**Pick** colours on the image, with tolerance and an
+  - Clean-up: erase / keep colours (**Pick** colours on the image, with tolerance and an
     optional widening of the area; paint with white, black, a **picked colour** (Pick it from the picture, or choose it), transparent or **inpaint**, which rebuilds the erased pixels from
     their surroundings so a line over a gradient or a photo fades into it - keep the area narrow, a wide hole gets smeared),
     **Remove marks** (pick the colour of small marks such as the red stars on a scheme: they are taken out with their fringe and
@@ -153,7 +153,7 @@ operation means adding one function.
     with the Clone stamp), despeckle, flatten ink to one colour, join dashed lines (smooth strokes that follow the dashes), eraser brush (drag on the image; white, black, a picked colour or transparent; one stroke = one undo step)
 
 Geometry tools change the whole image and ignore the selection; all other tools, the eraser brush included, are limited to it.
-The selection takes the place of SpectrumDigitizer's working area (which could also be rotated: not ported).
+The selection is the working area: a rectangle, or a shape made with the Magic wand or the Lasso.
 
 **Tools act on what is selected in the Layers tab.** With the Background selected (or no layers) they change the
 Background; with an *image layer* selected they change that layer's own pixels (its transparency is kept; the live
@@ -193,13 +193,13 @@ that should ship with the program.
 - Images are held as **8-bit RGB**: transparency is flattened onto white, 16-bit / grey / palette / CMYK are converted,
   and ICC profiles are not kept. EXIF orientation is applied on load; other metadata is dropped on save, except dpi.
 - Tested on synthetic images and a scripted session with real Tk mouse events (selection drag, colour pick, angle pick,
-  brush strokes, apply, crop, undo/redo, zoom, pan); the clean-up tools have not been tried on real scans yet; the unit tests
+  brush strokes, apply, crop, undo/redo, zoom, pan); the clean-up tools have not been tried on real scans; the unit tests
   cover the tools, history, file round-trips and plug-ins. Not tried on very large photos: the live preview recomputes
   the whole image, so heavy filters can lag on tens of megapixels (turn Preview off).
 - SVG is drawn by [resvg](https://github.com/linebender/resvg) (package `resvg-py`): scripts and animations are not run, text uses
   the installed fonts, and folder batches skip SVG files. Tried on a matplotlib figure and on hand-written files (CSS classes,
   gradient, arrow marker, dashes), not on files from Inkscape or Illustrator.
-- JPEG is saved at quality 95 without chroma subsampling; there is no quality dialog yet.
+- *Save* writes JPEG at quality 95 without chroma subsampling; *Export...* (Ctrl+E) lets the quality be chosen.
 
 ## If something does nothing
 
