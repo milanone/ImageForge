@@ -1,12 +1,11 @@
 # ImageForge
 
 A general-purpose image editor in one Tkinter window, built around small **plug-in tools**: adding a new
-operation means adding one function. The window layout (fixed canvas with pan/zoom, side panel, undo history)
-descends from the image-cleaning tab of [SpectrumDigitizer](https://github.com/milanone/SpectrumDigitizer).
+operation means adding one function.
 
 ![ImageForge](screenshot.png)
 
-## What it does now
+## Features
 
 - **Open / Save**: PNG, JPEG, TIFF, BMP, WebP, GIF and `.ifl` projects, plus SVG / SVGZ drawings, which can only be opened
   (turned into pixels at a chosen width, see *SVG* below), not saved (drag a file onto the window, or
