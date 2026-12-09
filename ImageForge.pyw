@@ -443,7 +443,7 @@ _FACE_CACHE = {}
 def find_faces(img):
     """The faces in `img` as a list of (centre x, centre y, width) in pixels: OpenCV's Haar cascade for frontal faces, run on a copy shrunk
     to 800 px. Good for faces that look at the camera or turn a little; a face in profile, covered, tilted or very small may be missed
-    (the Portrait retouch tool then lets you click on it). The answer is remembered for the last picture, because the live preview asks
+    (the Portrait retouch tool then allows clicking on it). The answer is remembered for the last picture, because the live preview asks
     again at every slider move."""
     h, w = img.shape[:2]
     key = (h, w, int(img[::97, ::89].sum()))
@@ -975,7 +975,7 @@ def estimate_skew(img, max_angle=10.0, method='projection'):
     geometry=True,
     doc="Finds how much the page or picture is tilted and rotates it level. 'lines of text or rules' suits scans of text, tables and "
         "figures with horizontal lines; 'straight edges' suits pictures with a few strong straight lines (a horizon, a frame). "
-        "For a tilt you can measure yourself use Rotate (any angle) and its measuring button. The angle found is shown after Apply.")
+        "For a tilt that can be measured by hand use Rotate (any angle) and its measuring button. The angle found is shown after Apply.")
 def auto_straighten(img, method, max_angle, expand, fill):
     angle = estimate_skew(img, max_angle, 'hough' if method == 'straight edges' else 'projection')
     TOOL_NOTES["Auto straighten"] = "tilt found and removed: %.2f deg" % angle
@@ -1257,7 +1257,7 @@ def ai_upscale(img, method, scale, denoise=1, folder=None, shrink=100):
         "'Shrink first' is for a grainy picture, or one that was already enlarged, whose pixels hold less detail than their number says: it is "
         "reduced to that percent before the program enlarges it, which removes the grain and blocky artefacts (try 50 and compare the result "
         "with 100 using the Before button). It also makes Real-ESRGAN faster (about 2.5x at 50 %). NEVER for drawings, diagrams or text: thin lines and "
-        "letters are destroyed (the program notices a drawing and ignores the setting). The result always has the size you asked for (2x or 4x).")
+        "letters are destroyed (the program notices a drawing and ignores the setting). The result always has the size requested (2x or 4x).")
 def upscale_ai(img, method, scale, denoise, shrink):
     TOOL_NOTES.pop("Upscale (local, free)", None)
     ignored = ""
@@ -1336,7 +1336,7 @@ def lama_remove(img, region, grow=12, grain=True, model=None):
     """`img` with the area `region` (rectangle or MaskRegion) removed and rebuilt from its surroundings by the LaMa model (`model` = path of the .onnx
     file, else a lama*.onnx found in the AI programs folder). Every separate piece of the selection is filled on its own, after widening it by
     `grow` % of its size: the widening matters, because the fringe of a transparent or shiny object (a bottle's green tint and reflection) is
-    outside the outline you draw and the model would copy it. ValueError when there is no selection; ToolUnavailable when the model is missing."""
+    outside the outline drawn and the model would copy it. ValueError when there is no selection; ToolUnavailable when the model is missing."""
     mask = region_bool(region, img.shape)
     if mask is None or not mask.any():
         raise ValueError("Select the object first (Lasso, Magic wand or a rectangle with Select / move), then press Apply.")
@@ -1677,9 +1677,9 @@ def generative_remove(img, region, what, model=GEN_MODELS[0], grow=8, key=None, 
     Param('model', "Model", 'choice', GEN_MODELS[0], choices=GEN_MODELS),
     Param('grow', "Widen the selection by (% of the object's size)", 'int', 8, 0, 40, slider=True)],
     preview=False, external=True, takes_region=True,
-    doc="COSTS MONEY (about 0.04 USD per object, from your OpenRouter credit). Select the object (Lasso, Magic wand or a rectangle with Select / move), describe it in "
-        "words (or leave the box empty: the object at the centre of the crop is removed), press Apply: a generative AI model redraws what was behind it. You see what will be sent and the cost, and nothing leaves the computer "
-        "until you say yes; only a crop around the object is sent. One object per run. Press Guide... below for the steps, tips, money and privacy.")
+    doc="COSTS MONEY (about 0.04 USD per object, from the OpenRouter credit). Select the object (Lasso, Magic wand or a rectangle with Select / move), describe it in "
+        "words (or leave the box empty: the object at the centre of the crop is removed), press Apply: a generative AI model redraws what was behind it. What will be sent and the cost are shown, and nothing leaves the computer "
+        "until the answer is yes; only a crop around the object is sent. One object per run. Press Guide... below for the steps, tips, money and privacy.")
 def remove_object_generative(img, what, model, grow, region=None):
     return generative_remove(img, region, what, model, grow)
 
@@ -1708,32 +1708,32 @@ runs and what it costs: (local, free) runs on this computer and sends nothing an
 HOW TO USE "REMOVE OBJECT (API, PAID)"
 
 1. Select the object: Lasso, Magic wand or a rectangle (Select / move: the toolbox, top left). It does not need to be precise: it tells the program where the object is.
-2. Describe it in the box "What to remove", in words, as you would to a person: 'the transparent green water bottle', 'the man in the red jacket'.
-   You may leave the box empty: the program then asks the model to remove 'the main object at the centre of the picture', which is the object you
+2. Describe it in the box "What to remove", in words, as to a person: 'the transparent green water bottle', 'the man in the red jacket'.
+   The box may be left empty: the program then asks the model to remove 'the main object at the centre of the picture', which is the object
    selected because the crop is centred on it. That works when nothing else big is at the centre; with a few objects close together, describe it.
-3. Press Apply. A window tells you what will be sent, the estimated cost and your OpenRouter credit. Nothing is sent until you press Yes.
+3. Press Apply. A window shows what will be sent, the estimated cost and the OpenRouter credit. Nothing is sent until Yes is pressed.
 4. Wait a few seconds. The window stays usable; Esc stops it. The result is one step of the history: Undo takes it back.
 5. Look at the result. If it is wrong, Undo, change the description or the widening, and try again: each try costs again.
 
 TIPS
-- One object per run. The model gets your words (or the default sentence), not the selection: with two different objects, run the tool twice. (Several pieces of the same
+- One object per run. The model gets the description (or the default sentence), not the selection: with two different objects, run the tool twice. (Several pieces of the same
   kind, for instance three bottles, can be removed in one run; each piece is a separate request.)
 - Be specific about which one: colour, size, where it is. 'the dark blue flask on the left, with the wooden lid' works better than 'the flask'.
 - Widen the selection a little (the default 8 % is fine) so the glass, the shadow and the reflection of the object are included.
 - A selection that is small compared with the picture works best: the crop sent is only 1.5 times the size of the object.
-- Do not select faces or people unless you mean to send them: the crop goes to an outside service. The program tells you if it finds a face in the
+- Do not select faces or people unless they are meant to be sent: the crop goes to an outside service. The program reports it if it finds a face in the
   crop. A face in the crop is also something the model may redraw.
 - The model gives the picture back a little rescaled; the program aligns it again and pastes only the area of the object. If it cannot be aligned
-  you are told and nothing is pasted (the request has been paid, though).
+  a message says so and nothing is pasted (the request has been paid, though).
 
 MONEY AND PRIVACY
-- Each request is charged by OpenRouter to your credit. The estimate comes from OpenRouter's published prices (about 0.039 USD for the default
+- Each request is charged by OpenRouter to the credit. The estimate comes from OpenRouter's published prices (about 0.039 USD for the default
   model, about 0.068 USD for the other); the real cost of each request is read from the answer and shown after it. The credit shown in the panel is
   what the program knows: the account's own count can lag behind by a few requests, so press 'Refresh credit' after a moment.
 - The key is read from the environment variable OPENROUTER_API_KEY and is never shown, saved or logged by ImageForge. To set it in Windows
   (PowerShell, once; then restart ImageForge):
-      [Environment]::SetEnvironmentVariable('OPENROUTER_API_KEY','your-key','User')
-- What is sent: a JPEG crop of the area (at most 1024 px on the long side) and your description. OpenRouter passes it to the model provider.
+      [Environment]::SetEnvironmentVariable('OPENROUTER_API_KEY','<key>','User')
+- What is sent: a JPEG crop of the area (at most 1024 px on the long side) and the description. OpenRouter passes it to the model provider.
   Pictures that must not leave the computer should be done with the free tools.
 
 LIMITS
@@ -2343,7 +2343,7 @@ def erase_rect_layer(rgba, rect, fill='transparent', radius=3, color=None):
     Param('color', "Picked colour", 'colors', '#ffffff', pick='color1'),
     Param('radius', "Inpaint radius (px)", 'int', 3, 1, 30, slider=True)],
     preview=False, interactive='rect-erase',
-    doc="Drag a rectangle: what is inside is erased as soon as you let go (one Undo step). Pick a colour from the picture "
+    doc="Drag a rectangle: what is inside is erased as soon as the mouse button is released (one Undo step). Pick a colour from the picture "
         "(Pick) or choose one (...) and the rectangle is painted with it. On an image layer 'transparent' makes it "
         "see-through; on the Background it paints white. Only the part inside the working area, if one is set.")
 def erase_rectangle(img, fill, color, radius):
@@ -2352,7 +2352,7 @@ def erase_rectangle(img, fill, color, radius):
 
 @tool("Move area", "Retouch", [Param('copy', "Copy instead of moving", 'bool', False)],
       preview=False, interactive='rect-move',
-      doc="Drag a rectangle round what you want to move, then drag inside it to move it (Shift also copies). The place it "
+      doc="Drag a rectangle round what is to be moved, then drag inside it to move it (Shift also copies). The place it "
           "leaves is filled as the 'leaves' box says. Drag a handle to resize the rectangle first; drag outside to draw "
           "another. On an image layer it moves pixels inside that layer.")
 def move_area(img, copy):
@@ -2424,7 +2424,7 @@ def heal_brush(img, size, method, reach, grow, grain):
     Param('size', "Diameter (px)", 'int', 10, 1, 300, slider=True, progressive=True),
     Param('radius', "Inpaint radius (px)", 'int', 3, 1, 30, slider=True)],
     preview=False, interactive='clean',
-    doc="Paint over a spot, a scratch or a stray mark (it shows red): when you let go it is rebuilt from what is around it. "
+    doc="Paint over a spot, a scratch or a stray mark (it shows red): when the mouse button is released it is rebuilt from what is around it. "
         "Several short strokes work better than one wide one. Limited to the selection if there is one; on an image layer "
         "only that layer's visible pixels are used. One stroke is one Undo step.")
 def clean_brush(img, size, radius):
@@ -2738,7 +2738,7 @@ def fill_bucket(img, tolerance, contiguous, grow, opacity, use):
     Param('colours', "Colours", 'choice', GRADIENT_COLOURS[0], choices=GRADIENT_COLOURS),
     Param('opacity', "Opacity (%)", 'int', 100, 1, 100, slider=True)],
     preview=False, interactive='gradient',
-    doc="Drag from where the gradient starts to where it ends (the picture shows it while you drag, Esc cancels): foreground to "
+    doc="Drag from where the gradient starts to where it ends (the picture shows it during the drag, Esc cancels): foreground to "
         "background, foreground fading to transparent, or the other way round. Linear, radial, reflected (the start is the middle) or "
         "angle (round the start). Limited to the selection if there is one.")
 def gradient_tool(img, kind, colours, opacity):
@@ -3298,7 +3298,7 @@ def measure(img, what):
     Param('y1', "End Y (px)", 'int', 100, -100000, 100000)],
     place='segment', layer='shape',
     doc="Drag on the image from the start to the end of the line (or the two corners of a rectangle / ellipse), then press the "
-        "button: the shape becomes a layer you can restyle, move or reshape later. With the shape's layer selected, drag one "
+        "button: the shape becomes a layer that can be restyled, moved or reshaped later. With the shape's layer selected, drag one "
         "end to move only that end, or drag elsewhere to draw it again.")
 def shapes(img, shape, stroke, width, dash, head, filled, fill, opacity, x0, y0, x1, y1):
     """Paint the shape into the pixels (the app makes a layer instead and bakes it only on Flatten)."""
@@ -3324,7 +3324,7 @@ def shapes(img, shape, stroke, width, dash, head, filled, fill, opacity, x0, y0,
     Param('x', "X of the top-left corner (px)", 'int', 20, -100000, 100000),
     Param('y', "Y of the top-left corner (px)", 'int', 20, -100000, 100000)],
     place=True, layer='scalebar',
-    doc="A scale bar of the length you give, drawn with the picture's scale (set it first: Measure > Calibrate from a measured length, or type "
+    doc="A scale bar of the given length, drawn with the picture's scale (set it first: Measure > Calibrate from a measured length, or type "
         "the units per pixel below). Click on the image to place it, then press the button: it is a layer, so the length, label, "
         "colour and place can be changed later.")
 def scale_bar(img, length, label, label_pos, thickness, color, size, font, opacity, units_per_px, x, y):
@@ -4906,7 +4906,7 @@ class ImageForge:
         if self.tool is None:
             self.cancel_mode()                                   # already in the base state: just end a wand / lasso in progress
             return
-        self._commit_pending("when you switched to a selection tool")
+        self._commit_pending("on switching to a selection tool")
         self.cancel_mode()
         self._measure_cancel()
         self.tool = None
@@ -4933,7 +4933,7 @@ class ImageForge:
         self._hand_off()
         self._text_edit_close(True)
         if self.tool is not None and self.tool.name != name:
-            self._commit_pending("when you switched tool")
+            self._commit_pending("on switching tool")
         self.cancel_mode()
         self._measure_cancel()
         self._compare_off()
@@ -5322,7 +5322,7 @@ class ImageForge:
             key = openrouter_key()
             if not key:
                 messagebox.showwarning(APP_NAME, "No OpenRouter key was found. Set the environment variable OPENROUTER_API_KEY (once, in PowerShell):\n\n"
-                                       "    [Environment]::SetEnvironmentVariable('OPENROUTER_API_KEY','your-key','User')\n\nand restart ImageForge. "
+                                       "    [Environment]::SetEnvironmentVariable('OPENROUTER_API_KEY','<key>','User')\n\nand restart ImageForge. "
                                        "Help > Guide: removing objects explains it.")
                 return
             try:
@@ -5339,10 +5339,10 @@ class ImageForge:
                 self.refresh_or_credit(False)
             faces = sum(len(find_faces(cur[pc['y0']:pc['y0'] + pc['side'], pc['x0']:pc['x0'] + pc['side']])) for pc in pieces)
             said = str(params.get('what', "")).strip()
-            lines = ["This will send %d crop%s of your picture (%s) to OpenRouter, which passes %s to %s, with the words: \"%s\"." % (
+            lines = ["This will send %d crop%s of the picture (%s) to OpenRouter, which passes %s to %s, with the words: \"%s\"." % (
                 len(pieces), "" if len(pieces) == 1 else "s", ", ".join("%d x %d px" % (pc['sent'], pc['sent']) for pc in pieces),
                 "it" if len(pieces) == 1 else "them", model, said or "remove " + GEN_DEFAULT_WHAT),
-                ("No description given: the model is asked to remove the object at the centre of the crop (the one you selected), "
+                ("No description given: the model is asked to remove the object at the centre of the crop (the one selected), "
                  "which works best when nothing else big is there." if not said else ""),
                 "Only the crop leaves this computer, not the whole picture.", "",
                 "Estimated cost: about %.3f USD (%d request%s)." % (est, len(pieces), "" if len(pieces) == 1 else "s"),
@@ -6229,7 +6229,7 @@ class ImageForge:
         new = None if sel[0] == 'BG' else int(sel[0][1:])
         if new == self.active:                      # also the echo of _refresh_layers' own selection_set (the virtual
             return                                  # event arrives after the _lsync guard is down): no endless loop
-        self._commit_pending("when you selected another layer")
+        self._commit_pending("on selecting another layer")
         self.active = new
         self._refresh_layers()
         ei = self._edit_index()
@@ -7533,7 +7533,7 @@ class ImageForge:
         """Make layer `i` the selected one (as a click in the Layers tab does), loading its settings into the tool that edits it."""
         if i == self.active:
             return
-        self._commit_pending("when you selected another layer")
+        self._commit_pending("on selecting another layer")
         self.active = i
         self._refresh_layers()
         ei = self._edit_index()
