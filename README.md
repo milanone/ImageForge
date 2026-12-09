@@ -8,7 +8,8 @@ descends from the image-cleaning tab of [SpectrumDigitizer](https://github.com/m
 
 ## What it does now
 
-- **Open / Save**: PNG, JPEG, TIFF, BMP, WebP, GIF and `.ifl` projects (drag a file onto the window, or
+- **Open / Save**: PNG, JPEG, TIFF, BMP, WebP, GIF and `.ifl` projects, plus SVG / SVGZ drawings, which can only be opened
+  (turned into pixels at a chosen width, see *SVG* below), not saved (drag a file onto the window, or
   `pythonw ImageForge.pyw image.png`). *Save* never overwrites the original: the first save asks for a new name
   (`<name>_edited.png`, or `<name>_edited.ifl` when there are layers).
 - **Undo / Redo** of every step (Ctrl+Z / Ctrl+Y), limited to about 1 GB of history.
@@ -211,7 +212,7 @@ raises an internal error (there is no console with `pythonw`), the message appea
 
 ## Requirements and tests
 
-`pip install -r requirements.txt` (numpy, Pillow, OpenCV; tkinterdnd2 optional). Run the tests with
+`pip install -r requirements.txt` (numpy, Pillow, OpenCV; tkinterdnd2 and resvg-py, for opening SVG files, optional). Run the tests with
 `python -m unittest discover -s tests -v`. `python examples/make_screenshot.py` regenerates the screenshot.
 
 ## Licence
